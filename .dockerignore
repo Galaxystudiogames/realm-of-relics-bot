@@ -1,0 +1,9 @@
+.venv
+.env
+data
+config.json
+__pycache__
+*.md
+assets
+setup.sh
+.git
