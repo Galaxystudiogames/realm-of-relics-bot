@@ -50,7 +50,7 @@ Run **`/setup`**. Then go to Server Settings → Roles and drag the bot's role t
 
 - **Roles:** Admin, Moderator, Event Host, Player
 - **Info** *(visible to everyone)*: welcome, rules (button "Accept the rules" → role *Player*), approved-mods
-- **Realm of Relics:** announcements, server-status (live embed), weapon-events (release plan, updates itself)
+- **Realm of Relics:** announcements, server-status (live embed), weapon-events (release plan, updates itself), skilltree (guide, posted by staff)
 - **Community:** general, media, suggestions, bug-reports, tickets
 - **Voice:** General, Event, AFK
 - **Staff** *(Admin/Mod only)*: staff-chat, logs, Staff voice, plus open ticket channels

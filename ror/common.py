@@ -67,6 +67,7 @@ LAYOUT: list[CategorySpec] = [
         ChannelSpec("status", "server-status", readonly=True, topic="Live status of the Minecraft server"),
         ChannelSpec("weapon_events", "weapon-events", readonly=True,
                     topic="Release plan of the legendary weapons"),
+        ChannelSpec("skilltree", "skilltree", readonly=True, topic="How the SkillTreeMC paths, spells and perks work"),
     ]),
     CategorySpec("cat_community", "Community", "member", [
         ChannelSpec("general", "general"),

@@ -29,8 +29,7 @@
       "Litematica (no printer)"
     ],
     "Other": [
-      "Simple Voice Chat",
-      "SkillTreeMC"
+      "Simple Voice Chat"
     ]
   },
   "approved_mods_note": "Performance, shader and purely visual mods (Sodium, Iris, 3D Skin Layers, …) and the libraries mods need (Fabric API, Cloth Config, …) don't have to be listed. Not sure about a mod? Ask in {tickets} **before** you use it."
