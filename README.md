@@ -33,10 +33,12 @@ docker compose restart                      # after editing config.json by hand
 | File | Contents | In git? |
 |---|---|---|
 | `.env` | `DISCORD_TOKEN` | ❌ never |
-| `config.json` | server ID, Minecraft address, rules, approved mods, welcome text | ❌ (template: `config.example.json`) |
+| `config.json` | server ID, Minecraft address, approved mods, welcome text | ❌ (template: `config.example.json`) |
+| `rules.txt` | the rules, one per line (plain text, no JSON) | ❌ (template: `rules.example.txt`) |
 | `data/state.json` | IDs of channels/roles/panels, scheduled events, winners, tickets | ❌ – back it up, don't delete |
 
-After editing the rules or welcome text, run `/setup` again in Discord to refresh the panels.
+To change the rules, edit `rules.txt` (one rule per line), run `docker compose restart`, then run `/setup` in Discord.
+`setup.sh` checks `config.json` first. If it isn't valid JSON, the script shows the broken line and changes nothing.
 
 ## 3. In Discord
 
@@ -57,7 +59,7 @@ Until people accept the rules, they only see the Info category. The bot doesn't 
 
 If you run `/setup` again after an update, it renames channels to match the current layout. Channels and roles that the bot created earlier and no longer uses are deleted.
 
-Placeholders in `rules` / `welcome_text`: `{channel-name}` becomes a clickable channel link, e.g. `{approved-mods}`, `{bug-reports}`, `{tickets}`.
+Placeholders in `rules.txt` / `welcome_text`: `{channel-name}` becomes a clickable channel link, e.g. `{approved-mods}`, `{bug-reports}`, `{tickets}`.
 Edit `config.json` with a UTF-8 editor. Plain `-` is safer than `–`.
 
 ## Commands

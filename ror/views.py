@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import time
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import discord
@@ -40,8 +41,20 @@ class VerifyView(discord.ui.View):
             ephemeral=True)
 
 
+RULES_FILE = Path(__file__).resolve().parent.parent / "rules.txt"
+
+
+def load_rules(bot: "RelicBot") -> list[str]:
+    """rules.txt: one rule per line, '#' comments and blank lines ignored. Falls back to config.json."""
+    try:
+        lines = RULES_FILE.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return list(bot.config.get("rules", []))
+    return [ln.strip() for ln in lines if ln.strip() and not ln.lstrip().startswith("#")]
+
+
 def rules_embeds(bot: "RelicBot") -> list[discord.Embed]:
-    rules = bot.config.get("rules", [])
+    rules = load_rules(bot)
     text = "\n\n".join(f"**{i}.** {fill(bot, r)}" for i, r in enumerate(rules, 1))
     e = embed("Rules of the Realm of Relics", text)
     e.add_field(name="Unlock the server", value="By clicking the button below you confirm that you have read "

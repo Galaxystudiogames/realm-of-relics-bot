@@ -7,4 +7,5 @@ services:
     env_file: .env
     volumes:
       - ./config.json:/app/config.json:ro
+      - ./rules.txt:/app/rules.txt:ro
       - ./data:/app/data

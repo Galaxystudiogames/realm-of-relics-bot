@@ -1,0 +1,11 @@
+# Rules of the Realm of Relics – one rule per line, numbered automatically.
+# Lines starting with # and empty lines are ignored.
+# **bold** works, and {channel-name} becomes a clickable link, e.g. {approved-mods}, {bug-reports}, {tickets}.
+# After editing: docker compose restart, then run /setup in Discord.
+
+**Be respectful.** No insults, racism or hate speech - neither on Discord nor in-game.
+**No cheating.** Mods that change gameplay are only allowed if they're listed in {approved-mods}. Performance and purely visual mods are always fine. Anything else is at your own risk: staff can punish any gameplay mod that isn't on the list. Hacked clients, X-ray, freecam, minimap radars and auto clickers always get you banned. Report bugs in {bug-reports} instead of abusing them.
+**Fight fair.** No spawn killing.
+**No advertising.** No links to other servers, no spam, no mass pings.
+**Keep it on topic.** Use the right channel for the right thing.
+**Staff decisions are final.** If you have a problem, open a ticket in {tickets} - don't argue about punishments in public channels.

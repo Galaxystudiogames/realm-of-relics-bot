@@ -11,6 +11,37 @@ else echo "Docker with the compose plugin is required: https://docs.docker.com/e
 old_token=""
 [ -f .env ] && old_token=$(grep -E '^DISCORD_TOKEN=' .env | cut -d= -f2- || true)
 [ -f config.json ] || cp config.example.json config.json
+
+# Refuse to continue with a broken config.json (otherwise every question would lose its current value)
+if ! python3 - <<'PY'
+import json, sys
+try:
+    json.load(open("config.json", encoding="utf-8"))
+except json.JSONDecodeError as e:
+    lines = open("config.json", encoding="utf-8").read().splitlines()
+    print(f"\n❌ config.json is not valid JSON: {e.msg} (line {e.lineno}, column {e.colno})\n", file=sys.stderr)
+    for n in range(max(1, e.lineno - 2), min(len(lines), e.lineno + 1) + 1):
+        print(f"{'>>' if n == e.lineno else '  '} {n:3}: {lines[n - 1]}", file=sys.stderr)
+    print("\nCommon causes: text without \"quotes\", typographic quotes (“ ” instead of \"), a missing comma\n"
+          "at the end of the previous line, or a comma after the last item of a list.\n"
+          "Fix it (e.g. nano config.json) and run ./setup.sh again. Nothing was changed.", file=sys.stderr)
+    sys.exit(1)
+PY
+then exit 1; fi
+
+# Rules live in rules.txt (plain text, one rule per line) – migrate them out of config.json once
+if [ ! -f rules.txt ]; then
+  python3 - <<'PY'
+import json
+c = json.load(open("config.json", encoding="utf-8"))
+if c.get("rules"):
+    head = [l for l in open("rules.example.txt", encoding="utf-8").read().splitlines() if l.startswith("#")]
+    open("rules.txt", "w", encoding="utf-8").write("\n".join(head) + "\n\n" + "\n".join(c["rules"]) + "\n")
+    print("Moved your rules from config.json to rules.txt.")
+else:
+    open("rules.txt", "w", encoding="utf-8").write(open("rules.example.txt", encoding="utf-8").read())
+PY
+fi
 cfg() { python3 -c "import json,sys;c=json.load(open('config.json',encoding='utf-8'));print(eval('c'+sys.argv[1]))" "$1" 2>/dev/null || true; }
 
 ask() {  # ask <prompt> <default> [secret]
@@ -48,10 +79,12 @@ c["minecraft"]["display_address"] = address
 c["minecraft"]["host"] = host
 c["minecraft"]["port"] = int(port or 25565)
 c.pop("bridge", None)  # chat bridge was removed
+c.pop("rules", None)   # rules are in rules.txt now
 # settings added in newer versions (e.g. approved_mods) are copied over from the template
 template = json.load(open("config.example.json", encoding="utf-8"))
 for key, value in template.items():
-    c.setdefault(key, value)
+    if key != "rules":
+        c.setdefault(key, value)
 if update_mods[:1].lower() in ("y", "j"):
     c["approved_mods"], c["approved_mods_note"] = template["approved_mods"], template["approved_mods_note"]
 json.dump(c, open("config.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
