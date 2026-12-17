@@ -11,7 +11,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands, tasks
 
-from ror.common import WEAPON_CHOICES, WEAPONS, embed, ensure_panel, get_channel, get_role, mc_avatar, staff_only
+from ror.common import WEAPON_CHOICES, WEAPONS, embed, ensure_panel, get_channel, mc_avatar, staff_only
 
 if TYPE_CHECKING:
     from main import RelicBot
@@ -54,10 +54,6 @@ class Events(commands.Cog):
     @property
     def winners(self) -> dict:
         return self.bot.store.get("winners", {})
-
-    def ping(self, guild: discord.Guild, key: str) -> str:
-        role = get_role(self.bot, guild, key)
-        return role.mention if role else ""
 
     # ------------------------------------------------------------------ plan panel
     def plan_embed(self) -> discord.Embed:
@@ -116,7 +112,7 @@ class Events(commands.Cog):
             "and its coordinates are broadcast to everyone. Whoever finishes at the altar first wins."))
         if note:
             e.add_field(name="📝 Note", value=note, inline=False)
-        msg = await channel.send(content=self.ping(interaction.guild, "event_ping"), embed=e)
+        msg = await channel.send(embed=e)
 
         events = [ev for ev in self.scheduled if ev["weapon"] != w.key]
         events.append({"weapon": w.key, "ts": start_ts, "guild": interaction.guild.id, "message": msg.id,
@@ -139,8 +135,7 @@ class Events(commands.Cog):
         self.save_scheduled(remaining)
         w = WEAPONS[weapon.value]
         if ch := get_channel(self.bot, "weapon_events"):
-            await ch.send(content=self.ping(interaction.guild, "event_ping"),
-                          embed=embed(f"❌ {w.name}: release postponed",
+            await ch.send(embed=embed(f"❌ {w.name}: release postponed",
                                       reason or "A new date will follow.", color=0x95A5A6))
         await self.refresh_plan()
         await interaction.response.send_message("Cancelled.", ephemeral=True)
@@ -151,7 +146,7 @@ class Events(commands.Cog):
     @staff_only(include_eventleiter=True)
     async def ritual(self, interaction: discord.Interaction, weapon: app_commands.Choice[str], x: int, y: int, z: int,
                      dimension: app_commands.Choice[str], player: str | None = None):
-        channel = get_channel(self.bot, "rituals")
+        channel = get_channel(self.bot, "weapon_events")
         if channel is None:
             return await interaction.response.send_message("Channel missing – run /setup first.", ephemeral=True)
         w = WEAPONS[weapon.value]
@@ -163,8 +158,7 @@ class Events(commands.Cog):
         if player:
             e.set_thumbnail(url=mc_avatar(player))
         e.timestamp = discord.utils.utcnow()
-        pings = " ".join(p for p in (self.ping(interaction.guild, "ritual_ping"),) if p)
-        await channel.send(content=pings or None, embed=e)
+        await channel.send(embed=e)
         await interaction.response.send_message("✅ Ritual posted.", ephemeral=True)
 
     @event.command(name="winner", description="Announces who has claimed a relic.")
@@ -182,7 +176,7 @@ class Events(commands.Cog):
                   f"*Anyone who wants to claim the relic now knows their target.*", color=w.color)
         e.set_thumbnail(url=mc_avatar(player))
         if ch := get_channel(self.bot, "weapon_events"):
-            await ch.send(content=self.ping(interaction.guild, "event_ping"), embed=e)
+            await ch.send(embed=e)
         await self.refresh_plan()
         await interaction.response.send_message("✅ Announced.", ephemeral=True)
 
@@ -199,15 +193,13 @@ class Events(commands.Cog):
                 continue
             w = WEAPONS[ev["weapon"]]
             if not ev["reminded"] and now >= ev["ts"] - REMINDER_SECONDS and now < ev["ts"]:
-                await channel.send(content=self.ping(guild, "event_ping"),
-                                   embed=embed(f"⏰ {w.name} – 1 hour to go!",
+                await channel.send(embed=embed(f"⏰ {w.name} – 1 hour to go!",
                                                f"Release {ts(ev['ts'], 'R')}. Check your gear, coordinate "
                                                f"with your team, pack supplies.", color=w.color))
                 ev["reminded"] = True
                 changed = True
             if now >= ev["ts"]:
-                await channel.send(content=self.ping(guild, "event_ping"),
-                                   embed=embed(f"{w.emoji} {w.name} is unlocked NOW!",
+                await channel.send(embed=embed(f"{w.emoji} {w.name} is unlocked NOW!",
                                                "The race is on. Good luck – and watch your back.",
                                                color=w.color))
                 if bridge := self.bot.get_cog("Bridge"):

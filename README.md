@@ -46,16 +46,19 @@ Run **`/setup`**. Then go to Server Settings → Roles and drag the bot's role t
 
 ## What `/setup` creates
 
-- **Roles:** Admin, Moderator, Event Host, Player, Event Ping, Ritual Ping, Update Ping
-- **📜 INFO** *(visible to everyone)*: welcome, rules (button "Accept the rules" → role *Player*)
-- **📢 NEWS:** announcements, updates, server-status (live embed), roles (ping buttons)
-- **⚔️ RELICS:** weapon-events (release plan, updates itself), rituals, relic-talk, trading
-- **💬 COMMUNITY:** general, ingame-chat (bridge), media, suggestions, bug-reports
-- **🎫 SUPPORT:** open-a-ticket (button → private ticket channel, transcript goes to #logs)
-- **🔊 VOICE:** Lobby, Group 1/2, Event, AFK
-- **🛡️ STAFF** *(Admin/Mod only)*: staff-chat, logs, staff voice
+- **Roles:** Admin, Moderator, Event Host, Player
+- **Info** *(visible to everyone)*: welcome, rules (button "Accept the rules" → role *Player*), approved-mods
+- **Realm of Relics:** announcements, server-status (live embed), weapon-events (release plan, updates itself)
+- **Community:** general, ingame-chat (bridge), media, suggestions, bug-reports, tickets
+- **Voice:** General, Event, AFK
+- **Staff** *(Admin/Mod only)*: staff-chat, logs, Staff voice, plus open ticket channels
 
-Until people accept the rules, they only see *welcome* and *rules*.
+Until people accept the rules, they only see the Info category. The bot doesn't ping roles, because players get notified in-game.
+
+If you run `/setup` again after an update, it renames channels to match the current layout. Channels and roles that the bot created earlier and no longer uses are deleted.
+
+Placeholders in `rules` / `welcome_text`: `{channel-name}` becomes a clickable channel link, e.g. `{approved-mods}`, `{bug-reports}`, `{tickets}`.
+Edit `config.json` with a UTF-8 editor. Plain `-` is safer than `–`.
 
 ## Commands
 
@@ -63,10 +66,10 @@ Until people accept the rules, they only see *welcome* and *rules*.
 |---|---|---|
 | `/ip`, `/status`, `/event plan`, `/help` | everyone | address, online players, release plan |
 | `/event announce weapon date` | Event Host+ | schedule a release (`2026-12-20 18:00`, in `timezone` from config). Reminders 1 h before and at the start, also in-game |
-| `/event ritual weapon x y z dimension` | Event Host+ | post coordinates, pings @Ritual Ping |
+| `/event ritual weapon x y z dimension` | Event Host+ | post ritual coordinates in #weapon-events |
 | `/event winner weapon player` | Event Host+ | announce the new wielder, plan updates |
 | `/event cancel weapon` | Event Host+ | cancel a scheduled release |
-| `/announce`, `/clear`, `/ticket close/add` | Mod+ | moderation |
+| `/announce`, `/clear`, `/ticket close/add` | Mod+ | post in #announcements, moderation |
 | `/whitelist player` | Mod+ | whitelist via RCON |
 | `/mc command` | Admin | any console command (logged in #logs) |
 

@@ -42,7 +42,7 @@ class Status(commands.Cog):
         address = self.mc.get("display_address", "—")
         if status is None:
             e = embed("🔴 Server offline", "The server is currently unreachable – maintenance or a restart. "
-                                         "Check #updates for info.", color=0xE74C3C)
+                                         "Check #announcements for info.", color=0xE74C3C)
             e.add_field(name="🌍 Address", value=f"`{address}`")
         else:
             players = status.players

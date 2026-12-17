@@ -68,6 +68,11 @@ class Setup(commands.Cog):
                                                reason="Realm of Relics setup")
                 created.append(f"Role **{spec.name}**")
             result[key] = role
+        # roles this bot created in an older version and that are no longer part of the layout
+        for key, rid in stored.items():
+            if key not in ROLES and (old := guild.get_role(rid)) and not old.managed:
+                await old.delete(reason="Realm of Relics setup: role no longer used")
+                created.append(f"🗑️ Removed role **{old.name}**")
         self.bot.store.set("roles", {k: r.id for k, r in result.items()})
         return result
 
@@ -82,8 +87,12 @@ class Setup(commands.Cog):
             if category is None:
                 category = await guild.create_category(cat_spec.name, overwrites=ow, reason="Realm of Relics setup")
                 created.append(f"Category **{cat_spec.name}**")
-            elif reset_perms:
-                await category.edit(overwrites=ow)
+            else:
+                changes = {"overwrites": ow} if reset_perms else {}
+                if category.name != cat_spec.name:
+                    changes["name"] = cat_spec.name
+                if changes:
+                    await category.edit(**changes)
             stored[cat_spec.key] = category.id
             if category.position != position:
                 try:
@@ -92,6 +101,23 @@ class Setup(commands.Cog):
                     pass
             for ch_spec in cat_spec.channels:
                 await self._ensure_channel(guild, category, cat_spec, ch_spec, roles, reset_perms, stored, created)
+
+        # channels/categories this bot created in an older version and that are no longer part of the layout
+        wanted = {c.key for cat in LAYOUT for c in cat.channels} | {cat.key for cat in LAYOUT}
+        obsolete = [k for k in stored if k not in wanted]
+        # channels first, categories last (a category must be empty to look tidy)
+        for key in sorted(obsolete, key=lambda k: k.startswith("cat_")):
+            old = guild.get_channel(stored.pop(key))
+            if old is None:
+                continue
+            if isinstance(old, discord.CategoryChannel) and old.channels:
+                continue  # still holds channels someone added by hand – leave it alone
+            await old.delete(reason="Realm of Relics setup: channel no longer used")
+            created.append(f"🗑️ Removed #{old.name}")
+        panels = self.bot.store.get("panels", {})
+        for key in [k for k in panels if k not in {"welcome", "rules", "tickets", "plan", "status"}]:
+            panels.pop(key)
+        self.bot.store.set("panels", panels)
         self.bot.store.set("channels", stored)
 
     async def _ensure_channel(self, guild: discord.Guild, category: discord.CategoryChannel, cat_spec: CategorySpec,
@@ -106,8 +132,17 @@ class Setup(commands.Cog):
                 channel = await guild.create_text_channel(spec.name, category=category, overwrites=ow,
                                                           topic=spec.topic, reason="Realm of Relics setup")
             created.append(f"Channel {channel.mention}")
-        elif reset_perms:
-            await channel.edit(overwrites=ow, category=category)
+        else:
+            changes: dict = {"overwrites": ow} if reset_perms else {}
+            if channel.name != spec.name:
+                changes["name"] = spec.name
+            if channel.category_id != category.id:
+                changes["category"] = category
+                changes["overwrites"] = ow
+            if spec.kind == "text" and spec.topic and channel.topic != spec.topic:
+                changes["topic"] = spec.topic
+            if changes:
+                await channel.edit(**changes)
         stored[spec.key] = channel.id
 
     async def ensure_panels(self) -> None:
@@ -116,7 +151,7 @@ class Setup(commands.Cog):
 
         if ch := get("welcome"):
             mc = self.bot.config.get("minecraft", {})
-            e = embed("⚔️ Welcome to the Realm of Relics",
+            e = embed("Welcome to the Realm of Relics",
                       "A survival SMP with **legendary weapons** that get unlocked one by one. Whoever completes "
                       "the ritual first holds the relic in their hands – and everyone else may try to take it.")
             e.add_field(name="🌍 Address", value=f"`{mc.get('display_address', '—')}`", inline=True)
@@ -124,13 +159,11 @@ class Setup(commands.Cog):
             e.add_field(name="🗡️ The relics",
                         value="\n".join(f"{w.emoji} **{w.name}**" for w in WEAPONS.values()), inline=False)
             e.add_field(name="Getting started",
-                        value=fill(self.bot, "1. Read the rules in {rules}\n2. Pick your roles in {roles}\n"
-                                             "3. Check the dates in {weapon_events}"), inline=False)
+                        value=fill(self.bot, "1. Read the rules in {rules}\n2. Check the allowed mods in "
+                                             "{approved_mods}\n3. Join the server and have fun"), inline=False)
             await ensure_panel(self.bot, "welcome", ch, embeds=[e])
         if ch := get("rules"):
             await ensure_panel(self.bot, "rules", ch, embeds=views.rules_embeds(self.bot), view=views.VerifyView())
-        if ch := get("roles"):
-            await ensure_panel(self.bot, "roles", ch, embeds=views.roles_embeds(), view=views.RolesView())
         if ch := get("tickets"):
             await ensure_panel(self.bot, "tickets", ch, embeds=views.ticket_embeds(), view=views.TicketPanelView())
         if events := self.bot.get_cog("Events"):

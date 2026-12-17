@@ -15,7 +15,7 @@ if [ -f .env ]; then
   old_rcon=$(grep -E '^RCON_PASSWORD=' .env | cut -d= -f2- || true)
 fi
 [ -f config.json ] || cp config.example.json config.json
-cfg() { python3 -c "import json,sys;c=json.load(open('config.json'));print(eval('c'+sys.argv[1]))" "$1" 2>/dev/null || true; }
+cfg() { python3 -c "import json,sys;c=json.load(open('config.json',encoding='utf-8'));print(eval('c'+sys.argv[1]))" "$1" 2>/dev/null || true; }
 
 ask() {  # ask <prompt> <default> [secret]
   local prompt=$1 def=$2 reply shown=$2
@@ -48,13 +48,13 @@ umask 022
 python3 - "$guild" "$address" "$mc_port" "$bridge" "$rcon_port" <<'EOF'
 import json, sys
 guild, address, port, bridge, rcon_port = sys.argv[1:]
-c = json.load(open("config.json"))
+c = json.load(open("config.json", encoding="utf-8"))
 c["guild_id"] = int(guild) if guild.strip().isdigit() else 0
 c["minecraft"]["display_address"] = address
 c["minecraft"]["port"] = int(port or 25565)
 c["bridge"]["enabled"] = bridge[:1].lower() in ("y", "j")
 c["bridge"]["rcon_port"] = int(rcon_port or 25575)
-json.dump(c, open("config.json", "w"), indent=2, ensure_ascii=False)
+json.dump(c, open("config.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
 EOF
 
 if [ -n "$logs_dir" ]; then

@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 import discord
 
 from ror import common
-from ror.common import SELF_ROLES, embed, fill, get_channel, get_role, staff_roles
+from ror.common import embed, fill, get_channel, get_role, staff_roles
 
 if TYPE_CHECKING:
     from main import RelicBot
@@ -35,50 +35,19 @@ class VerifyView(discord.ui.View):
             return await interaction.response.send_message("You're already verified. ✨", ephemeral=True)
         await interaction.user.add_roles(role, reason="Accepted the rules")
         await interaction.response.send_message(
-            fill(bot, "Welcome to the **Realm of Relics**! ⚔️\nGrab your notifications in {roles} "
-                      "and check {status} for the server address."),
+            fill(bot, "Welcome to the **Realm of Relics**! ⚔️\nThe server address is in {status}, "
+                      "the release plan in {weapon_events}."),
             ephemeral=True)
 
 
 def rules_embeds(bot: "RelicBot") -> list[discord.Embed]:
     rules = bot.config.get("rules", [])
-    text = "\n\n".join(f"**§{i}** {fill(bot, r)}" for i, r in enumerate(rules, 1))
-    e = embed("📜 Rules of the Realm of Relics", text)
+    text = "\n\n".join(f"**{i}.** {fill(bot, r)}" for i, r in enumerate(rules, 1))
+    e = embed("Rules of the Realm of Relics", text)
     e.add_field(name="Unlock the server", value="By clicking the button below you confirm that you have read "
                                                 "and will follow the rules. After that you can see every channel.",
                 inline=False)
     return [e]
-
-
-# =========================================================================== Self roles
-class RolesView(discord.ui.View):
-    def __init__(self):
-        super().__init__(timeout=None)
-        for key, (emoji, label, _) in SELF_ROLES.items():
-            button = discord.ui.Button(label=label, emoji=emoji, style=discord.ButtonStyle.secondary,
-                                       custom_id=f"ror:role:{key}")
-            button.callback = self._make_callback(key)
-            self.add_item(button)
-
-    @staticmethod
-    def _make_callback(key: str):
-        async def callback(interaction: discord.Interaction):
-            role = get_role(_bot(interaction), interaction.guild, key)
-            if role is None:
-                return await interaction.response.send_message("This role no longer exists, please tell the "
-                                                               "staff.", ephemeral=True)
-            if role in interaction.user.roles:
-                await interaction.user.remove_roles(role, reason="Self role")
-                await interaction.response.send_message(f"➖ Removed {role.mention}.", ephemeral=True)
-            else:
-                await interaction.user.add_roles(role, reason="Self role")
-                await interaction.response.send_message(f"➕ Added {role.mention}.", ephemeral=True)
-        return callback
-
-
-def roles_embeds() -> list[discord.Embed]:
-    lines = [f"{emoji} **{label}** – {desc}" for emoji, label, desc in SELF_ROLES.values()]
-    return [embed("🎭 Notifications", "Click a button to toggle the role on or off.\n\n" + "\n".join(lines))]
 
 
 # =========================================================================== Tickets
@@ -96,7 +65,7 @@ class TicketModal(discord.ui.Modal, title="Open a ticket"):
             if t["user"] == user.id and guild.get_channel(int(cid)):
                 return await interaction.response.send_message(f"You already have an open ticket: <#{cid}>",
                                                                ephemeral=True)
-        category = get_channel(bot, "cat_support")
+        category = get_channel(bot, "cat_team")  # hidden category; the ticket channel itself is visible to its author
         number = bot.store.get("ticket_counter", 0) + 1
         bot.store.set("ticket_counter", number)
 
@@ -188,9 +157,9 @@ async def close_ticket(bot: "RelicBot", channel: discord.TextChannel, closed_by:
 
 
 def ticket_embeds() -> list[discord.Embed]:
-    return [embed("🎫 Support", "Need help from the staff? Reporting a player, lost an item, question about a "
+    return [embed("Support", "Need help from the staff? Reporting a player, lost an item, question about a "
                                "ritual?\n\nClick **Open a ticket** – a private channel is created that only you "
                                "and the staff can see.")]
 
 
-PERSISTENT_VIEWS = (VerifyView, RolesView, TicketPanelView, TicketControlView)
+PERSISTENT_VIEWS = (VerifyView, TicketPanelView, TicketControlView)

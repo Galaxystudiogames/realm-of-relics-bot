@@ -1,7 +1,6 @@
 {
   "guild_id": 0,
   "timezone": "Europe/Berlin",
-
   "minecraft": {
     "host": "127.0.0.1",
     "port": 25565,
@@ -9,7 +8,6 @@
     "version_hint": "Fabric 1.21",
     "status_interval_seconds": 60
   },
-
   "bridge": {
     "enabled": false,
     "log_file": "/minecraft/logs/latest.log",
@@ -18,15 +16,13 @@
     "forward_joins": true,
     "forward_advancements": true
   },
-
   "welcome_text": "Glad to have you here! Read the rules in {rules} and click **Accept the rules** to unlock the server.",
-
   "rules": [
-    "**Be respectful.** No insults, racism or hate speech – neither on Discord nor in-game.",
-    "**No cheating.** Hacked clients, X-ray, auto clickers and dupes are forbidden. Report bugs in {bugs} instead of abusing them.",
-    "**Fight fair.** PvP is explicitly allowed during rituals and events. Outside of them: no griefing, no stealing, no spawn killing.",
+    "**Be respectful.** No insults, racism or hate speech - neither on Discord nor in-game.",
+    "**No cheating.** Hacked clients (anything not listed in {approved-mods}), X-ray and auto clickers are forbidden. Report bugs in {bug-reports} instead of abusing them.",
+    "**Fight fair.** No spawn killing.",
     "**No advertising.** No links to other servers, no spam, no mass pings.",
     "**Keep it on topic.** Use the right channel for the right thing.",
-    "**Staff decisions are final.** If you have a problem, open a ticket in {tickets} – don't argue about punishments in public channels."
+    "**Staff decisions are final.** If you have a problem, open a ticket in {tickets} - don't argue about punishments in public channels."
   ]
 }

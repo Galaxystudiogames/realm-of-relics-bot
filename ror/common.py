@@ -34,16 +34,6 @@ ROLES: dict[str, RoleSpec] = {
     "eventleiter": RoleSpec("Event Host", BRAND, hoist=True, mentionable=True,
                             perms=discord.Permissions(manage_events=True)),
     "spieler": RoleSpec("Player", 0x2ECC71),
-    "event_ping": RoleSpec("Event Ping", 0xE67E22, mentionable=True),
-    "ritual_ping": RoleSpec("Ritual Ping", 0x9B59B6, mentionable=True),
-    "update_ping": RoleSpec("Update Ping", 0x95A5A6, mentionable=True),
-}
-
-# Roles players can toggle themselves in #roles
-SELF_ROLES = {
-    "event_ping": ("⚔️", "Event Ping", "Weapon releases & events"),
-    "ritual_ping": ("🔮", "Ritual Ping", "Get ritual coordinates instantly"),
-    "update_ping": ("📢", "Update Ping", "Server updates & maintenance"),
 }
 
 
@@ -66,44 +56,35 @@ class CategorySpec:
 
 
 LAYOUT: list[CategorySpec] = [
-    CategorySpec("cat_info", "📜 INFO", "public", [
-        ChannelSpec("welcome", "👋・welcome", readonly=True, topic="Welcome to the Realm of Relics!"),
-        ChannelSpec("rules", "📜・rules", readonly=True, topic="Read the rules and unlock the server."),
+    CategorySpec("cat_info", "Info", "public", [
+        ChannelSpec("welcome", "welcome", readonly=True, topic="Welcome to the Realm of Relics!"),
+        ChannelSpec("rules", "rules", readonly=True, topic="Read the rules and unlock the server."),
+        ChannelSpec("approved_mods", "approved-mods", readonly=True,
+                    topic="Client mods you're allowed to use. Everything else counts as a hacked client."),
     ]),
-    CategorySpec("cat_news", "📢 NEWS", "member", [
-        ChannelSpec("announcements", "📢・announcements", readonly=True, topic="Important announcements"),
-        ChannelSpec("updates", "🛠️・updates", readonly=True, topic="Server updates, maintenance, patch notes"),
-        ChannelSpec("status", "🟢・server-status", readonly=True, topic="Live status of the Minecraft server"),
-        ChannelSpec("roles", "🎭・roles", readonly=True, topic="Pick your notifications"),
+    CategorySpec("cat_server", "Realm of Relics", "member", [
+        ChannelSpec("announcements", "announcements", readonly=True, topic="News, updates, maintenance"),
+        ChannelSpec("status", "server-status", readonly=True, topic="Live status of the Minecraft server"),
+        ChannelSpec("weapon_events", "weapon-events", readonly=True,
+                    topic="Release plan of the legendary weapons"),
     ]),
-    CategorySpec("cat_relics", "⚔️ RELICS", "member", [
-        ChannelSpec("weapon_events", "⚔️・weapon-events", readonly=True,
-                    topic="Release dates of the legendary weapons"),
-        ChannelSpec("rituals", "🔮・rituals", readonly=True, topic="Ritual coordinates — first come, first served…"),
-        ChannelSpec("relic_talk", "🗡️・relic-talk", topic="Theories, strategies, recipes"),
-        ChannelSpec("trading", "💰・trading", topic="Buy, sell, trade"),
+    CategorySpec("cat_community", "Community", "member", [
+        ChannelSpec("general", "general"),
+        ChannelSpec("ingame_chat", "ingame-chat", topic="Linked to the Minecraft chat"),
+        ChannelSpec("media", "media", topic="Screenshots & builds"),
+        ChannelSpec("suggestions", "suggestions"),
+        ChannelSpec("bugs", "bug-reports", topic="Please include coordinates & a description"),
+        ChannelSpec("tickets", "tickets", readonly=True, topic="Get help from the staff"),
     ]),
-    CategorySpec("cat_community", "💬 COMMUNITY", "member", [
-        ChannelSpec("general", "💬・general"),
-        ChannelSpec("ingame_chat", "🎮・ingame-chat", topic="Linked to the Minecraft chat"),
-        ChannelSpec("media", "📸・media", topic="Screenshots & builds"),
-        ChannelSpec("suggestions", "💡・suggestions", topic="Ideas for the server"),
-        ChannelSpec("bugs", "🐛・bug-reports", topic="Please include coordinates & a description"),
+    CategorySpec("cat_voice", "Voice", "member", [
+        ChannelSpec("vc_general", "General", kind="voice"),
+        ChannelSpec("vc_event", "Event", kind="voice"),
+        ChannelSpec("vc_afk", "AFK", kind="voice"),
     ]),
-    CategorySpec("cat_support", "🎫 SUPPORT", "member", [
-        ChannelSpec("tickets", "🎫・open-a-ticket", readonly=True, topic="Get help from the staff"),
-    ]),
-    CategorySpec("cat_voice", "🔊 VOICE", "member", [
-        ChannelSpec("vc_lobby", "🔊 Lobby", kind="voice"),
-        ChannelSpec("vc_1", "⛏️ Group 1", kind="voice"),
-        ChannelSpec("vc_2", "⛏️ Group 2", kind="voice"),
-        ChannelSpec("vc_event", "⚔️ Event", kind="voice"),
-        ChannelSpec("vc_afk", "💤 AFK", kind="voice"),
-    ]),
-    CategorySpec("cat_team", "🛡️ STAFF", "staff", [
-        ChannelSpec("team_chat", "🛡️・staff-chat"),
-        ChannelSpec("logs", "📋・logs", topic="Joins, leaves, deleted messages, ticket transcripts"),
-        ChannelSpec("vc_team", "🛡️ Staff", kind="voice"),
+    CategorySpec("cat_team", "Staff", "staff", [
+        ChannelSpec("team_chat", "staff-chat"),
+        ChannelSpec("logs", "logs", topic="Joins, leaves, deleted messages, ticket transcripts"),
+        ChannelSpec("vc_team", "Staff", kind="voice"),
     ]),
 ]
 
@@ -204,7 +185,12 @@ class _Mentions(dict):
 
 
 def fill(bot: "RelicBot", text: str, **extra: str) -> str:
-    """Replaces {channel_key} with the channel mention, e.g. {rules} -> #📜・rules."""
-    values = _Mentions({k: f"<#{cid}>" for k, cid in bot.store.get("channels", {}).items()})
+    """Replaces {channel} with a channel mention. Works with the channel name ({bug-reports},
+    {approved-mods}) as well as the internal key ({bugs})."""
+    values = _Mentions()
+    for key, cid in bot.store.get("channels", {}).items():
+        values[key] = f"<#{cid}>"
+        if channel := bot.get_channel(cid):
+            values.setdefault(channel.name, f"<#{cid}>")
     values.update(extra)
     return text.format_map(values)
