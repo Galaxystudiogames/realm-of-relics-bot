@@ -8,12 +8,8 @@ if docker compose version >/dev/null 2>&1; then COMPOSE="docker compose"
 elif command -v docker-compose >/dev/null 2>&1; then COMPOSE="docker-compose"
 else echo "Docker with the compose plugin is required: https://docs.docker.com/engine/install/" >&2; exit 1; fi
 
-# ---- read existing values --------------------------------------------------------------------
-old_token=""; old_rcon=""
-if [ -f .env ]; then
-  old_token=$(grep -E '^DISCORD_TOKEN=' .env | cut -d= -f2- || true)
-  old_rcon=$(grep -E '^RCON_PASSWORD=' .env | cut -d= -f2- || true)
-fi
+old_token=""
+[ -f .env ] && old_token=$(grep -E '^DISCORD_TOKEN=' .env | cut -d= -f2- || true)
 [ -f config.json ] || cp config.example.json config.json
 cfg() { python3 -c "import json,sys;c=json.load(open('config.json',encoding='utf-8'));print(eval('c'+sys.argv[1]))" "$1" 2>/dev/null || true; }
 
@@ -30,45 +26,28 @@ token=$(ask "Discord bot token" "$old_token" secret)
 [ -n "$token" ] || { echo "A bot token is required." >&2; exit 1; }
 guild=$(ask "Discord server ID (right-click server → Copy Server ID)" "$(cfg "['guild_id']" | sed 's/^0$//')")
 address=$(ask "Minecraft address shown to players" "$(cfg "['minecraft']['display_address']")")
-mc_port=$(ask "Minecraft port on this machine" "$(cfg "['minecraft']['port']")")
+host=$(ask "Address the bot uses to check if the server is online" "$(cfg "['minecraft']['host']" | sed -E 's/^(play.your-domain.com|127.0.0.1|localhost)$//')")
+host=${host:-$address}
+mc_port=$(ask "Minecraft port" "$(cfg "['minecraft']['port']")")
 
-bridge=$(ask "Enable chat bridge (bot must run on the Minecraft machine)? y/n" "$( [ "$(cfg "['bridge']['enabled']")" = True ] && echo y || echo n)")
-logs_dir=""; rcon_pw="$old_rcon"; rcon_port=$(cfg "['bridge']['rcon_port']")
-if [[ $bridge =~ ^[yYjJ] ]]; then
-  logs_dir=$(ask "Path to the Minecraft server's logs folder" "$(grep -oE '^\s*- (.+):/minecraft/logs:ro' docker-compose.yml | sed -E 's/^\s*- (.+):\/minecraft.*/\1/' || true)")
-  rcon_port=$(ask "RCON port (server.properties rcon.port)" "$rcon_port")
-  rcon_pw=$(ask "RCON password (server.properties rcon.password)" "$old_rcon" secret)
-fi
-
-# ---- write .env / config.json / compose -----------------------------------------------------
 umask 077
-printf 'DISCORD_TOKEN=%s\nRCON_PASSWORD=%s\n' "$token" "$rcon_pw" > .env
+printf 'DISCORD_TOKEN=%s\n' "$token" > .env
 umask 022
 
-python3 - "$guild" "$address" "$mc_port" "$bridge" "$rcon_port" <<'EOF'
+python3 - "$guild" "$address" "$host" "$mc_port" <<'PY'
 import json, sys
-guild, address, port, bridge, rcon_port = sys.argv[1:]
+guild, address, host, port = sys.argv[1:]
 c = json.load(open("config.json", encoding="utf-8"))
 c["guild_id"] = int(guild) if guild.strip().isdigit() else 0
 c["minecraft"]["display_address"] = address
+c["minecraft"]["host"] = host
 c["minecraft"]["port"] = int(port or 25565)
-c["bridge"]["enabled"] = bridge[:1].lower() in ("y", "j")
-c["bridge"]["rcon_port"] = int(rcon_port or 25575)
+c.pop("bridge", None)  # chat bridge was removed
+# settings added in newer versions (e.g. approved_mods) are copied over from the template
+for key, value in json.load(open("config.example.json", encoding="utf-8")).items():
+    c.setdefault(key, value)
 json.dump(c, open("config.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
-EOF
-
-if [ -n "$logs_dir" ]; then
-  python3 - "$logs_dir" <<'EOF'
-import re, sys
-p = "docker-compose.yml"; s = open(p).read()
-s = re.sub(r"\n\s*#?\s*- \S+:/minecraft/logs:ro", "", s)
-s = s.rstrip("\n") + f"\n      - {sys.argv[1]}:/minecraft/logs:ro\n"
-open(p, "w").write(s)
-EOF
-  if ! grep -q '^enable-rcon=true' "$(dirname "$logs_dir")/server.properties" 2>/dev/null; then
-    echo "⚠  Remember: set enable-rcon=true, rcon.port and rcon.password in server.properties and restart Minecraft."
-  fi
-fi
+PY
 
 mkdir -p data
 if [ "$(stat -c %u data)" != 1000 ]; then

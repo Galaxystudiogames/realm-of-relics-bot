@@ -74,7 +74,7 @@ class Community(commands.Cog):
             "`/event cancel` – cancel a scheduled release"))
         e.add_field(name="Moderation", inline=False, value=(
             "`/announce` – post in #announcements\n`/clear` – delete messages\n"
-            "`/whitelist` – whitelist a player (RCON)\n`/mc` – console command (admins only)\n"
+            ""
             "`/ticket close` / `/ticket add` – manage tickets\n`/setup` – (re)build the server (admins only)"))
         await interaction.response.send_message(embed=e, ephemeral=True)
 

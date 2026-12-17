@@ -202,9 +202,6 @@ class Events(commands.Cog):
                 await channel.send(embed=embed(f"{w.emoji} {w.name} is unlocked NOW!",
                                                "The race is on. Good luck – and watch your back.",
                                                color=w.color))
-                if bridge := self.bot.get_cog("Bridge"):
-                    await bridge.broadcast_ingame(f"{w.name} is now unlocked! The race begins.",
-                                                  color="gold")
                 events.remove(ev)
                 changed = True
         if changed:

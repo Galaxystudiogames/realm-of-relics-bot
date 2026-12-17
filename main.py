@@ -19,7 +19,6 @@ EXTENSIONS = [
     "ror.cogs.tickets",
     "ror.cogs.status",
     "ror.cogs.events",
-    "ror.cogs.bridge",
     "ror.cogs.moderation",
 ]
 
@@ -30,7 +29,7 @@ class RelicBot(commands.Bot):
     def __init__(self, config: dict):
         intents = discord.Intents.default()
         intents.members = True          # welcome / logs  (enable in the Developer Portal!)
-        intents.message_content = True  # chat bridge     (enable in the Developer Portal!)
+        intents.message_content = True  # message logs    (enable in the Developer Portal!)
         super().__init__(command_prefix=commands.when_mentioned, intents=intents,
                          allowed_mentions=discord.AllowedMentions(everyone=False, users=True, roles=True))
         self.config = config

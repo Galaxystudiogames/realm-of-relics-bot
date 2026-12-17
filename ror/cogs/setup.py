@@ -115,7 +115,7 @@ class Setup(commands.Cog):
             await old.delete(reason="Realm of Relics setup: channel no longer used")
             created.append(f"🗑️ Removed #{old.name}")
         panels = self.bot.store.get("panels", {})
-        for key in [k for k in panels if k not in {"welcome", "rules", "tickets", "plan", "status"}]:
+        for key in [k for k in panels if k not in {"welcome", "rules", "mods", "tickets", "plan", "status"}]:
             panels.pop(key)
         self.bot.store.set("panels", panels)
         self.bot.store.set("channels", stored)
@@ -164,12 +164,24 @@ class Setup(commands.Cog):
             await ensure_panel(self.bot, "welcome", ch, embeds=[e])
         if ch := get("rules"):
             await ensure_panel(self.bot, "rules", ch, embeds=views.rules_embeds(self.bot), view=views.VerifyView())
+        if ch := get("approved_mods"):
+            await ensure_panel(self.bot, "mods", ch, embeds=[self.mods_embed()])
         if ch := get("tickets"):
             await ensure_panel(self.bot, "tickets", ch, embeds=views.ticket_embeds(), view=views.TicketPanelView())
         if events := self.bot.get_cog("Events"):
             await events.refresh_plan()
         if status := self.bot.get_cog("Status"):
             await status.refresh()
+
+    def mods_embed(self) -> discord.Embed:
+        groups: dict = self.bot.config.get("approved_mods", {})
+        e = embed("Approved mods", "Fabric client mods you can use on the Realm of Relics. "
+                                   "**Anything not on this list can get you punished.**")
+        for group, mods in groups.items():
+            e.add_field(name=group, value="\n".join(f"• {m}" for m in mods)[:1024] or "—", inline=False)
+        if note := self.bot.config.get("approved_mods_note"):
+            e.add_field(name="Good to know", value=fill(self.bot, note), inline=False)
+        return e
 
     # ------------------------------------------------------------------ command
     @app_commands.command(name="setup", description="Sets up the Realm of Relics server (safe to run again).")

@@ -2,27 +2,60 @@
   "guild_id": 0,
   "timezone": "Europe/Berlin",
   "minecraft": {
-    "host": "127.0.0.1",
+    "host": "play.your-domain.com",
     "port": 25565,
     "display_address": "play.your-domain.com",
     "version_hint": "Fabric 1.21",
     "status_interval_seconds": 60
   },
-  "bridge": {
-    "enabled": false,
-    "log_file": "/minecraft/logs/latest.log",
-    "rcon_host": "127.0.0.1",
-    "rcon_port": 25575,
-    "forward_joins": true,
-    "forward_advancements": true
-  },
   "welcome_text": "Glad to have you here! Read the rules in {rules} and click **Accept the rules** to unlock the server.",
   "rules": [
     "**Be respectful.** No insults, racism or hate speech - neither on Discord nor in-game.",
-    "**No cheating.** Hacked clients (anything not listed in {approved-mods}), X-ray and auto clickers are forbidden. Report bugs in {bug-reports} instead of abusing them.",
+    "**No cheating.** Only the mods listed in {approved-mods} are allowed. Anything else is at your own risk: staff can punish any mod that isn't on the list. Hacked clients, X-ray, freecam, minimap radars and auto clickers always get you banned. Report bugs in {bug-reports} instead of abusing them.",
     "**Fight fair.** No spawn killing.",
     "**No advertising.** No links to other servers, no spam, no mass pings.",
     "**Keep it on topic.** Use the right channel for the right thing.",
     "**Staff decisions are final.** If you have a problem, open a ticket in {tickets} - don't argue about punishments in public channels."
-  ]
+  ],
+  "approved_mods": {
+    "Performance": [
+      "Sodium",
+      "Sodium Extra",
+      "Lithium",
+      "FerriteCore",
+      "ImmediatelyFast",
+      "Entity Culling",
+      "More Culling",
+      "Dynamic FPS",
+      "ScalableLux",
+      "BadOptimizations"
+    ],
+    "Interface & quality of life": [
+      "Mod Menu",
+      "AppleSkin",
+      "BetterF3",
+      "Shulker Box Tooltip",
+      "Mouse Tweaks",
+      "Zoomify",
+      "Enchantment Descriptions",
+      "Status Effect Bars",
+      "Inventory Search",
+      "Toggle Sprint"
+    ],
+    "Maps & building": [
+      "Xaero's Minimap (no entity radar, no cave mode)",
+      "Xaero's World Map",
+      "Litematica (no printer)"
+    ],
+    "Social & cosmetic": [
+      "Simple Voice Chat",
+      "Chat Heads",
+      "3D Skin Layers",
+      "No Chat Reports"
+    ],
+    "Server": [
+      "SkillTreeMC"
+    ]
+  },
+  "approved_mods_note": "Libraries these mods need (Fabric API, Cloth Config, MaLiLib, …) are fine too. Not sure about a mod? Ask in {tickets} **before** you use it."
 }

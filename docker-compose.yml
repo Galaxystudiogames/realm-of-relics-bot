@@ -5,10 +5,6 @@ services:
     container_name: realm-of-relics-bot
     restart: unless-stopped
     env_file: .env
-    # host network: the bot reaches the Minecraft server (status + RCON) at 127.0.0.1
-    network_mode: host
     volumes:
       - ./config.json:/app/config.json:ro
       - ./data:/app/data
-      # Chat bridge: mount the Minecraft server's logs FOLDER (not the file) read-only
-      # - /path/to/minecraft-server/logs:/minecraft/logs:ro

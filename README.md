@@ -1,6 +1,6 @@
 # Realm of Relics – Discord Bot
 
-This bot builds the SMP's Discord server and keeps it running. It handles rule verification, self roles, tickets, a live status of the Minecraft server, weapon events with automatic reminders, logs, and an optional chat bridge to Minecraft.
+This bot builds the SMP's Discord server and keeps it running. It handles rule verification, an approved-mods list, tickets, a live status of the Minecraft server, weapon events with automatic reminders, and logs. The bot doesn't have to run on the same machine as the Minecraft server.
 
 ## 1. Discord Developer Portal (one-time)
 
@@ -21,7 +21,7 @@ cd realm-of-relics-bot
 ./setup.sh
 ```
 
-`setup.sh` asks for the bot token, the Discord server ID, the Minecraft address and, if you want it, the chat bridge settings. It then writes `.env` and `config.json` and starts the container. You can run it again later to change something, and current values are kept as defaults.
+`setup.sh` asks for the bot token, the Discord server ID and the Minecraft address. It then writes `.env` and `config.json` and starts the container. You can run it again later to change something, and current values are kept as defaults.
 The container restarts by itself after a crash or a reboot (`restart: unless-stopped`).
 
 ```bash
@@ -32,8 +32,8 @@ docker compose restart                      # after editing config.json by hand
 
 | File | Contents | In git? |
 |---|---|---|
-| `.env` | `DISCORD_TOKEN`, `RCON_PASSWORD` | ❌ never |
-| `config.json` | server ID, Minecraft address, bridge, rules, welcome text | ❌ (template: `config.example.json`) |
+| `.env` | `DISCORD_TOKEN` | ❌ never |
+| `config.json` | server ID, Minecraft address, rules, approved mods, welcome text | ❌ (template: `config.example.json`) |
 | `data/state.json` | IDs of channels/roles/panels, scheduled events, winners, tickets | ❌ – back it up, don't delete |
 
 After editing the rules or welcome text, run `/setup` again in Discord to refresh the panels.
@@ -49,7 +49,7 @@ Run **`/setup`**. Then go to Server Settings → Roles and drag the bot's role t
 - **Roles:** Admin, Moderator, Event Host, Player
 - **Info** *(visible to everyone)*: welcome, rules (button "Accept the rules" → role *Player*), approved-mods
 - **Realm of Relics:** announcements, server-status (live embed), weapon-events (release plan, updates itself)
-- **Community:** general, ingame-chat (bridge), media, suggestions, bug-reports, tickets
+- **Community:** general, media, suggestions, bug-reports, tickets
 - **Voice:** General, Event, AFK
 - **Staff** *(Admin/Mod only)*: staff-chat, logs, Staff voice, plus open ticket channels
 
@@ -70,25 +70,12 @@ Edit `config.json` with a UTF-8 editor. Plain `-` is safer than `–`.
 | `/event winner weapon player` | Event Host+ | announce the new wielder, plan updates |
 | `/event cancel weapon` | Event Host+ | cancel a scheduled release |
 | `/announce`, `/clear`, `/ticket close/add` | Mod+ | post in #announcements, moderation |
-| `/whitelist player` | Mod+ | whitelist via RCON |
-| `/mc command` | Admin | any console command (logged in #logs) |
 
-## Chat bridge (optional)
+## Approved mods
 
-The bridge needs no server mod. The bot tails `logs/latest.log` and sends messages into the game via RCON.
-It therefore has to run on the **same machine as the Minecraft server**. The container uses host networking, so `127.0.0.1` points at that machine.
-
-1. In `server.properties`:
-   ```
-   enable-rcon=true
-   rcon.port=25575
-   rcon.password=<a long password>
-   ```
-   Do **not** open port 25575 in your firewall or router.
-2. Put the same password in `.env` as `RCON_PASSWORD`.
-3. Run `./setup.sh` again and answer **y** for the chat bridge. Give the path to the server's `logs` **folder** and the RCON password.
-
-Everything else works without the bridge. Only `/whitelist`, `/mc` and the in-game release broadcast need RCON.
+`approved_mods` in `config.json` lists the allowed client mods by group, and the bot posts them in #approved-mods.
+The rule is meant to leave room for judgement: anything not on the list *can* be punished, but nobody gets banned for a harmless mini mod.
+After editing the list, run `/setup` to update the post.
 
 ## Bot avatar
 

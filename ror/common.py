@@ -70,7 +70,6 @@ LAYOUT: list[CategorySpec] = [
     ]),
     CategorySpec("cat_community", "Community", "member", [
         ChannelSpec("general", "general"),
-        ChannelSpec("ingame_chat", "ingame-chat", topic="Linked to the Minecraft chat"),
         ChannelSpec("media", "media", topic="Screenshots & builds"),
         ChannelSpec("suggestions", "suggestions"),
         ChannelSpec("bugs", "bug-reports", topic="Please include coordinates & a description"),
