@@ -11,51 +11,35 @@
   "welcome_text": "Glad to have you here! Read the rules in {rules} and click **Accept the rules** to unlock the server.",
   "rules": [
     "**Be respectful.** No insults, racism or hate speech - neither on Discord nor in-game.",
-    "**No cheating.** Only the mods listed in {approved-mods} are allowed. Anything else is at your own risk: staff can punish any mod that isn't on the list. Hacked clients, X-ray, freecam, minimap radars and auto clickers always get you banned. Report bugs in {bug-reports} instead of abusing them.",
+    "**No cheating.** Mods that change gameplay are only allowed if they're listed in {approved-mods}. Performance and purely visual mods are always fine. Anything else is at your own risk: staff can punish any gameplay mod that isn't on the list. Hacked clients, X-ray, freecam, minimap radars and auto clickers always get you banned. Report bugs in {bug-reports} instead of abusing them.",
     "**Fight fair.** No spawn killing.",
     "**No advertising.** No links to other servers, no spam, no mass pings.",
     "**Keep it on topic.** Use the right channel for the right thing.",
     "**Staff decisions are final.** If you have a problem, open a ticket in {tickets} - don't argue about punishments in public channels."
   ],
   "approved_mods": {
-    "Performance": [
-      "Sodium",
-      "Sodium Extra",
-      "Lithium",
-      "FerriteCore",
-      "ImmediatelyFast",
-      "Entity Culling",
-      "More Culling",
-      "Dynamic FPS",
-      "ScalableLux",
-      "BadOptimizations"
+    "Combat & movement": [
+      "Better Hitreg (client-side hit feedback only)",
+      "Toggle Sprint",
+      "Zoomify"
     ],
-    "Interface & quality of life": [
-      "Mod Menu",
-      "AppleSkin",
-      "BetterF3",
-      "Shulker Box Tooltip",
+    "Visibility": [
+      "Disable Fog"
+    ],
+    "Inventory & info": [
       "Mouse Tweaks",
-      "Zoomify",
-      "Enchantment Descriptions",
-      "Status Effect Bars",
-      "Inventory Search",
-      "Toggle Sprint"
+      "AppleSkin",
+      "Shulker Box Tooltip"
     ],
     "Maps & building": [
       "Xaero's Minimap (no entity radar, no cave mode)",
       "Xaero's World Map",
       "Litematica (no printer)"
     ],
-    "Social & cosmetic": [
+    "Other": [
       "Simple Voice Chat",
-      "Chat Heads",
-      "3D Skin Layers",
-      "No Chat Reports"
-    ],
-    "Server": [
       "SkillTreeMC"
     ]
   },
-  "approved_mods_note": "Libraries these mods need (Fabric API, Cloth Config, MaLiLib, …) are fine too. Not sure about a mod? Ask in {tickets} **before** you use it."
+  "approved_mods_note": "Performance, shader and purely visual mods (Sodium, Iris, 3D Skin Layers, …) and the libraries mods need (Fabric API, Cloth Config, …) don't have to be listed. Not sure about a mod? Ask in {tickets} **before** you use it."
 }

@@ -74,8 +74,8 @@ Edit `config.json` with a UTF-8 editor. Plain `-` is safer than `–`.
 ## Approved mods
 
 `approved_mods` in `config.json` lists the allowed client mods by group, and the bot posts them in #approved-mods.
-The rule is meant to leave room for judgement: anything not on the list *can* be punished, but nobody gets banned for a harmless mini mod.
-After editing the list, run `/setup` to update the post.
+Only mods that change gameplay are listed. Performance, shader and purely visual mods are always allowed. Any gameplay mod that is not on the list *can* be punished, but nobody has to be banned for a harmless mini mod.
+After editing the list, run `/setup` to update the post. If the list in the repo changes, `./setup.sh` offers to copy it into your `config.json`.
 
 ## Bot avatar
 

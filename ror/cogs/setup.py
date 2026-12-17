@@ -175,8 +175,8 @@ class Setup(commands.Cog):
 
     def mods_embed(self) -> discord.Embed:
         groups: dict = self.bot.config.get("approved_mods", {})
-        e = embed("Approved mods", "Fabric client mods you can use on the Realm of Relics. "
-                                   "**Anything not on this list can get you punished.**")
+        e = embed("Approved mods", "Client mods that change gameplay and are allowed on the Realm of Relics. "
+                                   "**Any other gameplay mod can get you punished.**")
         for group, mods in groups.items():
             e.add_field(name=group, value="\n".join(f"• {m}" for m in mods)[:1024] or "—", inline=False)
         if note := self.bot.config.get("approved_mods_note"):

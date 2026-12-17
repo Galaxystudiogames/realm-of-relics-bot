@@ -29,14 +29,19 @@ address=$(ask "Minecraft address shown to players" "$(cfg "['minecraft']['displa
 host=$(ask "Address the bot uses to check if the server is online" "$(cfg "['minecraft']['host']" | sed -E 's/^(play.your-domain.com|127.0.0.1|localhost)$//')")
 host=${host:-$address}
 mc_port=$(ask "Minecraft port" "$(cfg "['minecraft']['port']")")
+mods_differ=$(python3 -c "import json;a=json.load(open('config.json',encoding='utf-8'));b=json.load(open('config.example.json',encoding='utf-8'));print(int(any(k in a and a[k]!=b[k] for k in ('approved_mods','approved_mods_note'))))")
+update_mods=n
+if [ "$mods_differ" = 1 ]; then
+  update_mods=$(ask "Your approved-mods list differs from the one in the repo. Replace it with the repo version? y/n" "n")
+fi
 
 umask 077
 printf 'DISCORD_TOKEN=%s\n' "$token" > .env
 umask 022
 
-python3 - "$guild" "$address" "$host" "$mc_port" <<'PY'
+python3 - "$guild" "$address" "$host" "$mc_port" "$update_mods" <<'PY'
 import json, sys
-guild, address, host, port = sys.argv[1:]
+guild, address, host, port, update_mods = sys.argv[1:]
 c = json.load(open("config.json", encoding="utf-8"))
 c["guild_id"] = int(guild) if guild.strip().isdigit() else 0
 c["minecraft"]["display_address"] = address
@@ -44,8 +49,11 @@ c["minecraft"]["host"] = host
 c["minecraft"]["port"] = int(port or 25565)
 c.pop("bridge", None)  # chat bridge was removed
 # settings added in newer versions (e.g. approved_mods) are copied over from the template
-for key, value in json.load(open("config.example.json", encoding="utf-8")).items():
+template = json.load(open("config.example.json", encoding="utf-8"))
+for key, value in template.items():
     c.setdefault(key, value)
+if update_mods[:1].lower() in ("y", "j"):
+    c["approved_mods"], c["approved_mods_note"] = template["approved_mods"], template["approved_mods_note"]
 json.dump(c, open("config.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
 PY
 
